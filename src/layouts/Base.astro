@@ -1,0 +1,81 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { site } from '../data/site.mjs';
+import { linker, asset } from '../lib/links.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  /** This page's clean URL, such as /projects/soc-lab/ */
+  path: string;
+  /** Which main navigation item to mark as current */
+  nav?: string;
+  /** Leave the page out of search results (the 404 page) */
+  noindex?: boolean;
+}
+
+const { title, description, path, nav = '', noindex = false } = Astro.props;
+const to = linker(path);
+const file = (f: string) => asset(f, path);
+const canonical = new URL(path, site.url).href;
+const year = new Date().getFullYear();
+const links = [
+  { key: 'projects', label: 'Projects', href: '/projects/' },
+  { key: 'resume', label: 'Resume', href: '/resume/' },
+  { key: 'about', label: 'About', href: '/about/' },
+];
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<meta name="description" content={description}>
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b1c23" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eef3f2" media="(prefers-color-scheme: light)">
+{noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={canonical}>}
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:type" content="website">
+<link rel="icon" href={file('/favicon.svg')} type="image/svg+xml">
+<link rel="preload" href={file('/fonts/Archivo-Variable.woff2')} as="font" type="font/woff2" crossorigin>
+<link rel="preload" href={file('/fonts/IBMPlexSans-Variable.woff2')} as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="wordmark" href={to('/')}>{site.name}</a>
+    <nav aria-label="Main">
+      <ul class="nav-list">
+        {links.map((l) => (
+          <li><a href={to(l.href)} aria-current={nav === l.key ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<slot />
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <div class="footer-contact">
+      <p class="footer-lead">Hiring for a SOC analyst role? I would like to hear about it.</p>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    </div>
+    <ul class="footer-links">
+      <li><a href={site.github_url} rel="noopener noreferrer">GitHub</a></li>
+      <li><a href={site.linkedin_url} rel="noopener noreferrer">LinkedIn</a></li>
+      <li><a href={to('/site-security/')}>How this site is secured</a></li>
+    </ul>
+    <p class="footer-fine">&copy; {year} {site.name}. Built with Astro, served without JavaScript.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site.mjs';
+import { linker, asset } from '../../lib/links.mjs';
+const path = '/projects/swim-analytics/';
+const to = linker(path);
+const file = (f) => asset(f, path);
+---
+<Base title="Swim Analytics | Jay Bolinger" description="Case study: a Google Apps Script tool that compares swimmer performance, predicts times with recency-weighted regression, and generates group reports." path={path} nav="projects">
+<div class="wrap">
+  <header class="case-head">
+    <p class="crumbs"><a href={to('/projects/')}>Projects</a> / Swim analytics</p>
+    <h1>Swim analytics</h1>
+    <p class="lead">A tool I built for my own coaching staff at Metroplex Aquatics. It lives inside Google Sheets, compares swimmers, predicts their next times, and turns a season of results into reports coaches can read in a minute.</p>
+    <dl class="meta-grid">
+      <div><dt>Users</dt><dd>Age-group coaches with no technical background</dd></div>
+      <div><dt>Built with</dt><dd>Google Apps Script, Google Sheets</dd></div>
+      <div><dt>Parts</dt><dd>Comparison sidebar, prediction view, report generator</dd></div>
+    </dl>
+  </header>
+</div>
+
+<section class="section" aria-labelledby="problem">
+  <div class="wrap prose">
+    <h2 id="problem">The problem</h2>
+    <p>Our race results lived in spreadsheets with no quick way to answer simple questions. Who is improving? Who has stalled? What is a realistic goal time for the next meet? The answers were in the data, but getting them out by hand was slow.</p>
+
+    <h2>What I built</h2>
+    <ul>
+      <li><strong>Swimmer comparison</strong> in a sidebar, so a coach can line up athletes and events side by side.</li>
+      <li><strong>Time prediction</strong> from a curve fit with recency-weighted regression, so last month's swims count more than last year's.</li>
+      <li><strong>Group reports</strong> generated in one click for a whole training group.</li>
+    </ul>
+
+    <h2>Making the model honest</h2>
+    <p>A naive curve fit promises young swimmers impossible drops. Most of the work went into rules that keep predictions believable:</p>
+    <ul>
+      <li>Caps on improvement by speed tier</li>
+      <li>Group-specific medians that override the curve when a swimmer has too little data</li>
+      <li>Regression to the mean that dampens outlier swims</li>
+      <li>Notes rows that exclude swims done with fins or other equipment</li>
+      <li>Improvement modifiers weighted by practice attendance</li>
+    </ul>
+
+    <h2 id="importers">Results importers</h2>
+    <p>In December 2026 I added two importers so new times reach the sheets without anyone retyping them. Both pair Claude with Google Apps Script.</p>
+    <ul>
+      <li><strong>Lovejoy High School.</strong> I send a meet results PDF. Claude finds our swimmers and pulls their swims, and the script updates the team's best times sheet and sorts each event from fastest to slowest. A separate sheet lets athletes track their own times.</li>
+      <li><strong>Metroplex Aquatics.</strong> I photograph the results of a test set. Claude reads the times, and they are logged to the club's test set database.</li>
+    </ul>
+
+    <h2>Why it is on a security portfolio</h2>
+    <p>Analyst work is the same skill set: clean messy data, find the signal, account for the outliers that would fool a simple rule, and present it to someone who has to make a decision quickly.</p>
+  </div>
+</section>
+</Base>

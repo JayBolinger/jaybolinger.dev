@@ -1,0 +1,30 @@
+---
+// One project: status and date, title, what it is, how it applies to analyst work, tools.
+// Follows the ProjectCard component in the Jay Bolinger design kit.
+interface Project {
+  title: string;
+  href: string;
+  external?: boolean;
+  status: 'done' | 'active' | 'planned';
+  date: string;
+  summary: string;
+  applies: string;
+  tags: string[];
+}
+interface Props {
+  project: Project;
+  /** The page's link helper, so internal links work in both builds */
+  to: (path: string) => string;
+}
+
+const { project: p, to } = Astro.props;
+const label = { done: 'Complete', active: 'In progress', planned: 'Planned' }[p.status];
+const href = p.external ? p.href : to(p.href);
+---
+<article class="card">
+  <div class="card-meta"><span class={`state state-${p.status}`}>{label}</span><span>{p.date}</span></div>
+  <h3><a href={href} rel={p.external ? 'noopener noreferrer' : undefined}>{p.title}</a></h3>
+  <p>{p.summary}</p>
+  <p class="applies">{p.applies}</p>
+  <ul class="tags" aria-label="Tools">{p.tags.map((t) => <li>{t}</li>)}</ul>
+</article>

@@ -1,0 +1,6 @@
+---
+// The lane rope divider from the design kit: floats in a repeating aqua, aqua, chalk pattern.
+// 48 floats cross the widest layout; the container hides the rest, so no script is needed.
+const floats = Array.from({ length: 48 });
+---
+<div class="wrap"><div class="rope" aria-hidden="true">{floats.map(() => <i></i>)}</div></div>

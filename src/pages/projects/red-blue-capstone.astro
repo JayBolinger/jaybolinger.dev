@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site.mjs';
+import { linker, asset } from '../../lib/links.mjs';
+const path = '/projects/red-blue-capstone/';
+const to = linker(path);
+const file = (f) => asset(f, path);
+---
+<Base title="Red and Blue Capstone | Jay Bolinger" description="Case study: a team capstone that built a reverse shell with systemd persistence on Ubuntu, then investigated, removed it, and hardened the host." path={path} nav="projects">
+<div class="wrap">
+  <header class="case-head">
+    <p class="crumbs"><a href={to('/projects/')}>Projects</a> / Red team and blue team capstone</p>
+    <h1>Red team and blue team capstone</h1>
+    <p class="lead">My team attacked an Ubuntu server and planted a backdoor that survived reboots. Then we switched roles, investigated our own intrusion, removed every trace, and closed the door behind us.</p>
+    <dl class="meta-grid">
+      <div><dt>Completed</dt><dd>September 2025</dd></div>
+      <div><dt>Team</dt><dd>Jay Bolinger, Michael Swanegan, Jordan Leung</dd></div>
+      <div><dt>Target</dt><dd>Ubuntu server</dd></div>
+      <div><dt>Report</dt><dd><a href={`${site.repo_url}/blob/main/Blue%20Team-Red%20Team%20Project.pdf`} rel="noopener noreferrer">Full PDF on GitHub</a></dd></div>
+    </dl>
+  </header>
+</div>
+
+<section class="section" aria-labelledby="red">
+  <div class="wrap stack">
+    <div class="section-head">
+      <h2 id="red">Red team: get in and stay in</h2>
+      <p>Technique IDs are my mapping to MITRE ATT&amp;CK.</p>
+    </div>
+    <ol class="chain">
+      <li><div><h3>Build the payload</h3><p>Generated a Linux reverse shell with <code>msfvenom</code> and wrote an install script that would deploy it as a system service.</p><ul class="ids"><li><span class="attack">T1587.001</span></li></ul></div></li>
+      <li><div><h3>Log in with found credentials</h3><p>Used a password left on a sticky note to open an SSH session. The account already had sudo rights.</p><ul class="ids"><li><span class="attack">T1078</span></li><li><span class="attack">T1021.004</span></li></ul></div></li>
+      <li><div><h3>Deliver and run it</h3><p>Hosted the payload on a Python HTTP server, pulled it down with <code>wget</code>, and ran the installer as root. A Metasploit <code>multi/handler</code> caught the shell.</p><ul class="ids"><li><span class="attack">T1105</span></li><li><span class="attack">T1059.004</span></li></ul></div></li>
+      <li><div><h3>Persist</h3><p>The installer registered <code>malware.service</code> in systemd with automatic restart, so the shell reconnected after every reboot.</p><ul class="ids"><li><span class="attack">T1543.002</span></li></ul></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="blue">
+  <div class="wrap stack">
+    <div class="section-head">
+      <h2 id="blue">Blue team: find it, remove it, block it</h2>
+    </div>
+    <ol class="chain">
+      <li><div><h3>Read the attacker's script</h3><p>The installer showed exactly what was downloaded, where it was saved, and how it persisted. That became the cleanup checklist.</p></div></li>
+      <li><div><h3>Kill persistence first</h3><p>Stopped, disabled, and removed <code>malware.service</code> so the shell could not come back.</p></div></li>
+      <li><div><h3>Remove the payload</h3><p>Deleted the binary and the installer, then checked system directories and logs for anything left behind.</p></div></li>
+      <li><div><h3>Block the attacker</h3><p>Added UFW rules denying inbound and outbound traffic for the attacker's IP, then confirmed SSH from that machine failed.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="lessons">
+  <div class="wrap two-col">
+    <div class="prose">
+      <h2 id="lessons">What the attacker side taught us</h2>
+      <ul>
+        <li>Leaving the installer in a home folder handed the defenders a map.</li>
+        <li>A service named <code>malware.service</code> is easy to spot. Real attackers pick names that blend in.</li>
+        <li>Plaintext callbacks are easy to see on the wire.</li>
+      </ul>
+    </div>
+    <div class="prose">
+      <h2>What we would add as defenders</h2>
+      <ul>
+        <li>Default-deny firewall rules and alerts on unexpected outbound connections</li>
+        <li>Centralized logging in a SIEM for faster detection</li>
+        <li>Network intrusion detection with Snort or Suricata</li>
+        <li>EDR to isolate an infected host automatically</li>
+      </ul>
+      <p class="note">That list is what I went on to build in my <a href={to('/projects/soc-lab/')}>SOC lab</a> and in <a href={to('/projects/porchlight/')}>Porchlight</a>.</p>
+    </div>
+  </div>
+</section>
+</Base>

@@ -1,0 +1,134 @@
+---
+import Base from '../../layouts/Base.astro';
+import { linker } from '../../lib/links.mjs';
+const path = '/projects/christmas-swim-rpg/';
+const to = linker(path);
+
+// Each year's version, oldest first.
+const versions = [
+  { year: '2023', text: 'A series of challenge sets.' },
+  { year: '2024', text: 'Swimmers got powers that came with drawbacks, and a bigger set of choices.' },
+  { year: '2025', text: 'Expanded on everything from the first two years.' },
+  { year: '2026', text: 'A full expansion into a proper RPG: classes, hit points, damage, loot, and monsters built from swim sets, all run from a tracker on deck.' },
+];
+
+// The 2026 quest map, as the tracker defines it. Every monster is a set.
+const warmup = { name: 'Malevolent Elves', set: '3 × 200: easy free, kick, IM' };
+const paths = [
+  {
+    name: 'Path 1',
+    boss: { name: 'Abominable Snowman', set: '12 × 50 on 1:20, descending 1 to 3' },
+    mobs: [
+      { name: 'Giant Nutcrackers', set: '4 × 100 off the blocks' },
+      { name: 'Killer Gingerbread Swarm', set: 'Kick rounds that speed up as the swarm falls' },
+    ],
+    ghost: { name: 'Ghastly Ghost of Christmas Past', set: 'A 50, 100 and 200 of your worst stroke' },
+  },
+  {
+    name: 'Path 2',
+    boss: { name: 'Mountain Ogre', set: '400 IM off the blocks, 2 damage for every second slow' },
+    mobs: [
+      { name: 'Basket Gnomes', set: '16 × 50 kick, the interval dropping every 4' },
+      { name: 'Angry Reindeer', set: '100 broken at the 50, and their hits ignore armor' },
+    ],
+    ghost: { name: 'Ghost of Christmas Presents', set: '200 broken twice' },
+  },
+  {
+    name: 'Path 3',
+    boss: { name: 'Gremlins', set: '12 × 50 free on 1:00, 1 damage per extra breath' },
+    mobs: [
+      { name: 'Pantry Goblins', set: '8 × 25 on :45, and they steal items' },
+      { name: 'Barn Elves', set: '6 × 25 on :40 with fins and paddles' },
+    ],
+    ghost: { name: 'Ghost of Christmas Yet to Come', set: 'A solo fight against a vision made for your class' },
+  },
+];
+const finalBoss = { name: 'Krampus', set: 'Clear a pack of minions, then take one swim at him: a 200 IM, then a 200 free. The minions come back after every try.' };
+const offMap = [
+  { role: 'Secret boss', name: 'Scrooge', set: "25s on :30, behind a door that only opens with both halves of Marley's Key" },
+  { role: 'Hades', name: 'Cerberus', set: 'A 100 with three heads, faced when a swimmer falls and nobody can bring them back' },
+];
+---
+<Base title="Christmas Eve Swim RPG | Jay Bolinger" description="Case study: a Christmas Eve swim practice tradition that grew from a series of challenge sets in 2023 into a full role-playing game in 2026, run from a poolside tracker built with Claude." path={path} nav="projects">
+<div class="wrap">
+  <header class="case-head">
+    <p class="crumbs"><a href={to('/projects/')}>Projects</a> / Christmas Eve Swim RPG</p>
+    <h1>Christmas Eve Swim RPG</h1>
+    <p class="lead">A creative way to run a hard practice. Every Christmas Eve my swimmers play through a game built from tough sets, and every year I make the game bigger. In 2026 it became a full role-playing game with hit points, damage, and a tracker I built with Claude.</p>
+    <dl class="meta-grid">
+      <div><dt>Players</dt><dd>My swimmers, with me as game master</dd></div>
+      <div><dt>Running since</dt><dd>Christmas Eve 2023</dd></div>
+      <div><dt>2026 version</dt><dd>A two-hour practice with classes, hit points, and damage</dd></div>
+      <div><dt>Built with</dt><dd>Claude, HTML, CSS, and plain JavaScript</dd></div>
+    </dl>
+  </header>
+</div>
+
+<section class="section" aria-labelledby="grew">
+  <div class="wrap stack">
+    <div class="section-head">
+      <h2 id="grew">How it grew</h2>
+      <p>Each version built on the one before it.</p>
+    </div>
+    <ol class="timeline">
+      {versions.map((v) => <li><h3 class="year">{v.year}</h3><p>{v.text}</p></li>)}
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="quest">
+  <div class="wrap stack">
+    <div class="section-head">
+      <h2 id="quest">The 2026 quest</h2>
+      <p>Each swimmer plays one of fifteen classes, from Tank to Bard, with hit points, armor, damage, and an ability tied to swimming. Every monster is a set: make the interval and you deal damage, miss it and the monster hits back. Wins roll for loot on a d20.</p>
+    </div>
+    <figure class="quest" aria-labelledby="quest-caption">
+      <ol class="quest-steps">
+        <li class="quest-step">
+          <p class="quest-when">Everyone starts with the warm-up</p>
+          <div class="foe"><strong class="foe-name">{warmup.name}</strong><span class="foe-set">{warmup.set}</span></div>
+        </li>
+        <li class="quest-step">
+          <p class="quest-when">Then the team picks a path</p>
+          <ul class="quest-paths">
+            {paths.map((p) => (
+              <li class="quest-path">
+                <h3 class="path-name">{p.name}</h3>
+                <p class="quest-when">Mini boss</p>
+                <div class="foe"><strong class="foe-name">{p.boss.name}</strong><span class="foe-set">{p.boss.set}</span></div>
+                <p class="quest-when">Then one of two mobs</p>
+                <div class="foe-pair">
+                  {p.mobs.map((m) => <div class="foe"><strong class="foe-name">{m.name}</strong><span class="foe-set">{m.set}</span></div>)}
+                </div>
+                <p class="quest-when">Then the ghost</p>
+                <div class="foe"><strong class="foe-name">{p.ghost.name}</strong><span class="foe-set">{p.ghost.set}</span></div>
+              </li>
+            ))}
+          </ul>
+        </li>
+        <li class="quest-step">
+          <p class="quest-when">Beat any ghost to face the final boss</p>
+          <div class="foe foe-final"><strong class="foe-name">{finalBoss.name}</strong><span class="foe-set">{finalBoss.set}</span></div>
+        </li>
+      </ol>
+      <div class="quest-step">
+        <p class="quest-when">Off the map</p>
+        <div class="quest-off">
+          {offMap.map((m) => <div class="foe foe-off"><span class="foe-set">{m.role}</span><strong class="foe-name">{m.name}</strong><span class="foe-set">{m.set}</span></div>)}
+        </div>
+      </div>
+      <figcaption id="quest-caption">Every box is a set. Monster hit points scale with the number of swimmers at practice, so a fight is just as fair with 8 swimmers as with 20.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="tracker">
+  <div class="wrap prose">
+    <h2 id="tracker">The tracker</h2>
+    <p>Running a game this size by hand would leave no time to coach, so I built a tracker with Claude. I tap hit or miss for each swimmer, and it does the damage math, rolls the loot, unlocks the next fight, and saves after every tap so nothing is lost on deck. The roster and times in it stay private, and none of them appear on this page.</p>
+
+    <h2>What it shows</h2>
+    <p>It is a creative way to get a team through a hard practice. It also shows how I work: I can build what I picture, and I keep growing what I build. The same habit is behind <a href={to('/projects/porchlight/')}>Porchlight</a>, which started as a 192-line hash scanner.</p>
+  </div>
+</section>
+</Base>

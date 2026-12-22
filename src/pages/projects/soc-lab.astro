@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site.mjs';
+import { linker, asset } from '../../lib/links.mjs';
+const path = '/projects/soc-lab/';
+const to = linker(path);
+const file = (f) => asset(f, path);
+---
+<Base title="Home SOC Lab | Jay Bolinger" description="Case study: a Splunk SIEM and Sysmon lab on a live Windows 11 endpoint with ten SPL detections mapped to MITRE ATT&CK." path={path} nav="projects">
+<div class="wrap">
+  <header class="case-head">
+    <p class="crumbs"><a href={to('/projects/')}>Projects</a> / Home SOC lab</p>
+    <h1>Home SOC lab</h1>
+    <p class="lead">A working security operations setup on my own Windows 11 machine: telemetry from Sysmon and the Windows event logs, ingested into Splunk, checked by ten detection rules, and watched from one dashboard.</p>
+    <dl class="meta-grid">
+      <div><dt>Completed</dt><dd>March 2026</dd></div>
+      <div><dt>SIEM</dt><dd>Splunk Enterprise 10.2</dd></div>
+      <div><dt>Telemetry</dt><dd>Sysmon with the SwiftOnSecurity config</dd></div>
+      <div><dt>Write-up</dt><dd><a href={`${site.soc_lab_url}`} rel="noopener noreferrer">README on GitHub</a></dd></div>
+    </dl>
+  </header>
+</div>
+
+<section class="section" aria-labelledby="pipeline">
+  <div class="wrap stack">
+    <div class="section-head">
+      <h2 id="pipeline">The pipeline</h2>
+      <p>Data moves in one direction, from the endpoint to an analyst's screen.</p>
+    </div>
+    <ol class="chain">
+      <li><div><h3>Collect on the endpoint</h3><p>Windows Security, System, and Application logs, plus Sysmon process, network, file, and registry events. The SwiftOnSecurity config keeps the high-value events and drops the noise.</p></div></li>
+      <li><div><h3>Ingest and parse in Splunk</h3><p>Channel-based inputs in <code>inputs.conf</code> send everything to a dedicated <code>wineventlog</code> index. Sysmon arrives as rendered XML, and the Splunk Add-on for Microsoft Windows extracts fields like <code>Image</code>, <code>ParentImage</code>, and <code>CommandLine</code>.</p></div></li>
+      <li><div><h3>Detect</h3><p>Ten SPL rules run as scheduled alerts, each mapped to a MITRE ATT&amp;CK technique.</p></div></li>
+      <li><div><h3>Triage on one screen</h3><p>A twelve-panel SOC dashboard shows event volume, failed logins over time, suspicious PowerShell, outbound connections, and executables running from temp folders.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="rules">
+  <div class="wrap stack">
+    <div class="section-head">
+      <h2 id="rules">Detection rules</h2>
+      <p>A detection rule is a saved search that runs on a schedule, looks through the logs for one specific attacker behavior, and raises an alert when it finds it. Each rule below targets a behavior attackers actually use, chosen to cover the path from first login to persistence and command and control.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Rule</th><th scope="col">Detects</th><th scope="col">ATT&amp;CK</th><th scope="col">Data</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>Repeated failed logins</td><td><span class="attack">T1110</span></td><td>Security 4625</td></tr>
+          <tr><td class="num">2</td><td>Successful login after repeated failures</td><td><span class="attack">T1110</span></td><td>Security 4624, 4625</td></tr>
+          <tr><td class="num">3</td><td>Encoded, hidden, or policy bypass PowerShell</td><td><span class="attack">T1059.001</span></td><td>Sysmon 1</td></tr>
+          <tr><td class="num">4</td><td>Word or Excel spawning PowerShell or CMD</td><td><span class="attack">T1566.001</span></td><td>Sysmon 1</td></tr>
+          <tr><td class="num">5</td><td>New local account or privileged group change</td><td><span class="attack">T1136.001</span></td><td>Security 4720, 4732</td></tr>
+          <tr><td class="num">6</td><td>Logins between 10 pm and 6 am</td><td><span class="attack">T1078</span></td><td>Security 4624</td></tr>
+          <tr><td class="num">7</td><td>Outbound connections to external IPs</td><td><span class="attack">T1071</span></td><td>Sysmon 3</td></tr>
+          <tr><td class="num">8</td><td>Executables running from AppData\Local\Temp</td><td><span class="attack">T1036</span></td><td>Sysmon 1</td></tr>
+          <tr><td class="num">9</td><td>Windows Defender disabled or modified</td><td><span class="attack">T1562.001</span></td><td>Defender 5001, 5010</td></tr>
+          <tr><td class="num">10</td><td>Spike in process creation within one minute</td><td><span class="attack">T1543</span></td><td>Sysmon 1</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <figure class="code-block">
+        <figcaption><strong>Rule 2: login after failures</strong><span>Correlation over 5-minute windows</span></figcaption>
+<pre><code>index=wineventlog sourcetype="WinEventLog:Security"
+  (EventCode=4624 OR EventCode=4625)
+| bin _time span=5m
+| stats count(eval(EventCode=4625)) as failed
+        count(eval(EventCode=4624)) as success
+  by _time, Account_Name
+| where failed &gt; 5 AND success &gt; 0</code></pre>
+      </figure>
+      <figure class="code-block">
+        <figcaption><strong>Rule 4: malicious macro chain</strong><span>Parent and child process</span></figcaption>
+<pre><code>index=wineventlog
+  (ParentImage="*winword.exe" OR ParentImage="*excel.exe")
+| search (Image="*powershell.exe" OR Image="*cmd.exe")
+| table _time ParentImage Image CommandLine</code></pre>
+      </figure>
+    </div>
+    <p class="note">Rule 2 is the one I would page someone for. A burst of failures alone is noise, but failures followed by a success on the same account in the same window suggests a password was guessed.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="troubleshooting">
+  <div class="wrap stack">
+    <div class="section-head">
+      <h2 id="troubleshooting">Problems I had to solve</h2>
+      <p>Nothing worked on the first try. Getting clean data into the SIEM was most of the job.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Symptom</th><th scope="col">Root cause</th><th scope="col">Fix</th></tr></thead>
+        <tbody>
+          <tr><td>No logs ingesting</td><td>The Splunk service account could not read the event logs</td><td>Changed the account the service runs as</td></tr>
+          <tr><td>Binary garbage in events</td><td>Splunk was reading raw <code>.evtx</code> files</td><td>Switched <code>inputs.conf</code> to channel-based ingestion</td></tr>
+          <tr><td>All data dropped</td><td>The <code>wineventlog</code> index did not exist</td><td>Created the index</td></tr>
+          <tr><td>No <code>Image</code> or <code>CommandLine</code> fields</td><td>Wrong sourcetype for Sysmon</td><td>Installed the Splunk Add-on for Microsoft Windows</td></tr>
+          <tr><td>Empty <code>CommandLine</code> values</td><td>Sysmon config not applied</td><td>Reinstalled Sysmon with the SwiftOnSecurity config</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</Base>

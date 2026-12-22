@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.mjs';
+import { linker, asset } from '../lib/links.mjs';
+const path = '/site-security/';
+const to = linker(path);
+const file = (f) => asset(f, path);
+---
+<Base title="Site Security | Jay Bolinger" description="How jaybolinger.dev is secured: no JavaScript, a strict Content Security Policy, HSTS preload, no third parties, and a hardened domain." path={path} nav="">
+<div class="wrap">
+  <header class="case-head">
+    <h1>How this site is secured</h1>
+    <p class="lead">A portfolio for a security role should hold up to the scrutiny of the people reading it. This page lists every control on this site and why it is there.</p>
+    <dl class="meta-grid">
+      <div><dt>Attack surface</dt><dd>Static files only. No server code, database, login, or forms.</dd></div>
+      <div><dt>JavaScript</dt><dd>None. The policy forbids it.</dd></div>
+      <div><dt>Third parties</dt><dd>None. Fonts and styles are served from this domain.</dd></div>
+      <div><dt>Tracking</dt><dd>No cookies, analytics, or pixels</dd></div>
+    </dl>
+  </header>
+</div>
+
+<section class="section" aria-labelledby="headers">
+  <div class="wrap stack">
+    <div class="section-head">
+      <h2 id="headers">Response headers</h2>
+      <p>Sent with every page by the hosting provider.</p>
+    </div>
+    <ul class="controls">
+      <li><h3>Content Security Policy</h3><span class="status status-live">On every page</span><p>Starts from <code>default-src 'none'</code> and allows only stylesheets, fonts, and images from this domain. Scripts, frames, plugins, and form submissions are all blocked, so an injected script has nothing to run in.</p></li>
+      <li><h3>HTTP Strict Transport Security</h3><span class="status status-live">On every page</span><p>Two-year <code>max-age</code> with <code>includeSubDomains</code> and <code>preload</code>. The <code>.dev</code> domain is on browsers' HSTS preload list, so a plain HTTP connection is never attempted.</p></li>
+      <li><h3>Framing and sniffing</h3><span class="status status-live">On every page</span><p><code>frame-ancestors 'none'</code> and <code>X-Frame-Options: DENY</code> stop clickjacking. <code>X-Content-Type-Options: nosniff</code> stops browsers from guessing file types.</p></li>
+      <li><h3>Cross-origin isolation</h3><span class="status status-live">On every page</span><p>Opener, embedder, and resource policies set to same origin, so other sites cannot hold a reference to this page or load its files.</p></li>
+      <li><h3>Referrer and permissions</h3><span class="status status-live">On every page</span><p><code>Referrer-Policy: no-referrer</code> keeps your browsing private when you follow a link out. <code>Permissions-Policy</code> turns off camera, microphone, location, payment, and other browser features the site never uses.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="domain">
+  <div class="wrap stack">
+    <div class="section-head">
+      <h2 id="domain">Domain and email</h2>
+      <p>Controls that live in DNS rather than on the page.</p>
+    </div>
+    <ul class="controls">
+      <li><h3>DNSSEC</h3><span class="status status-launch">At launch</span><p>Signed DNS records, so a resolver can tell a forged answer from a real one.</p></li>
+      <li><h3>CAA records</h3><span class="status status-launch">At launch</span><p>Only the certificate authority that issues this site's certificate is allowed to issue one.</p></li>
+      <li><h3>SPF, DKIM, and DMARC</h3><span class="status status-launch">At launch</span><p>A DMARC policy of <code>p=reject</code>, so nobody can send convincing email that claims to come from this domain.</p></li>
+      <li><h3>security.txt</h3><span class="status status-live">Published</span><p>A standard file at <a href={file('/.well-known/security.txt')}>/.well-known/security.txt</a> that tells researchers how to report a problem. It expires after a year so the contact never goes stale.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="build">
+  <div class="wrap prose">
+    <h2 id="build">How it is built</h2>
+    <p>The pages are built with Astro into plain HTML and CSS, so nothing from the build runs in your browser. The build itself has two direct dependencies, Astro and its sitemap plugin, pinned to exact versions with a lockfile. Install scripts are turned off, and <code>npm audit</code> runs before every release. Fonts are self-hosted under the SIL Open Font License.</p>
+    <p>You can check the headers yourself with <a href={`https://securityheaders.com/?q=${site.domain}&followRedirects=on`} rel="noopener noreferrer">securityheaders.com</a> or <a href={`https://developer.mozilla.org/en-US/observatory/analyze?host=${site.domain}`} rel="noopener noreferrer">Mozilla Observatory</a>.</p>
+    <p>Found a problem? Email <a href={`mailto:${site.email}`}>{site.email}</a>. I will reply.</p>
+  </div>
+</section>
+</Base>

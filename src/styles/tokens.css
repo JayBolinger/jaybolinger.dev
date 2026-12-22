@@ -1,0 +1,118 @@
+/* Jay Bolinger design kit tokens (generated from tokens.json). Dark is the default theme. */
+:root {
+  color-scheme: dark;
+  --deep: #0b1c23;
+  --slate: #2c434d;
+  --chalk: #eef3f2;
+  --aqua: #45d3cb;
+  --aqua-deep: #00706a;
+  --ground: var(--deep);
+  --surface: #12262e;
+  --surface-sunk: #07141a;
+  --band: var(--slate);
+  --on-band: var(--chalk);
+  --ink: var(--chalk);
+  --ink-muted: #a3b7be;
+  --line: #21363f;
+  --edge: #6a8792;
+  --accent: var(--aqua);
+  --accent-hover: #7fe3dc;
+  --on-accent: var(--deep);
+  --accent-ink: var(--aqua);
+  --focus: var(--accent-ink);
+  --done: #74bd8e;
+  --active: #fdd356;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+  --font-display: "Archivo", "Arial Black", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+
+/* Light theme: the visitor's system preference, or data-theme="light" on the root element. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --ground: var(--chalk);
+    --surface: #ffffff;
+    --surface-sunk: #e1eaea;
+    --band: var(--slate);
+    --on-band: var(--chalk);
+    --ink: var(--deep);
+    --ink-muted: #43565e;
+    --line: #c9d7d9;
+    --edge: #6a8089;
+    --accent: var(--aqua);
+    --on-accent: var(--deep);
+    --accent-ink: var(--aqua-deep);
+    --focus: var(--accent-ink);
+    --done: #035a2f;
+    --active: #845f0c;
+  }
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: var(--chalk);
+  --surface: #ffffff;
+  --surface-sunk: #e1eaea;
+  --band: var(--slate);
+  --on-band: var(--chalk);
+  --ink: var(--deep);
+  --ink-muted: #43565e;
+  --line: #c9d7d9;
+  --edge: #6a8089;
+  --accent: var(--aqua);
+  --on-accent: var(--deep);
+  --accent-ink: var(--aqua-deep);
+  --focus: var(--accent-ink);
+  --done: #035a2f;
+  --active: #845f0c;
+}
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/Archivo-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans-Variable.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("/fonts/IBMPlexSans-Italic-Variable.woff2") format("woff2");
+  font-weight: 100 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBMPlexMono-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}

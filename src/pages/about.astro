@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.mjs';
+import { linker, asset } from '../lib/links.mjs';
+const path = '/about/';
+const to = linker(path);
+const file = (f) => asset(f, path);
+---
+<Base title="About | Jay Bolinger" description="About Jay Bolinger: a swim coach and teacher moving into security operations, and the builder of Porchlight." path={path} nav="about">
+<div class="wrap">
+  <header class="case-head">
+    <h1>About</h1>
+    <p class="lead">I coach swimmers, teach physical education, and build security software. The three have more in common than they sound.</p>
+  </header>
+</div>
+
+<section class="section" aria-labelledby="story">
+  <div class="wrap prose">
+    <h2 id="story">How I got here</h2>
+    <p>I have coached swimming for eight years and taught physical education for four. Both jobs come down to reading performance data, spotting what is about to go wrong, and helping people change what they do. At Lovejoy High School, where I am head swim and dive coach, the team went from 13 points at the state championship to 152 in three seasons. That came from measuring everything and acting on what the numbers said.</p>
+    <p>I earned a B.A. in Interdisciplinary Studies from UT Dallas in 2022. In 2025 I went back to UT Dallas for its Cybersecurity Bootcamp and earned CompTIA Security+. I kept building after the bootcamp ended: first a small malware hash scanner, then a home SOC lab, and now Porchlight, an endpoint security suite with an AI assistant in testing. In September 2026 I formed Porch Light Security LLC so Porchlight has a home when it is ready to release.</p>
+
+    <h2>What I bring to a security team</h2>
+    <ul>
+      <li><strong>I check the data before I decide.</strong> Coaching taught me patience, and to always look at the hard data before jumping to a conclusion. Alert triage depends on the same habit.</li>
+      <li><strong>I explain things at the level people need.</strong> I spend most of my day with students, breaking complex ideas down to their core parts and drawing parallels to things they already understand.</li>
+      <li><strong>I build what I defend.</strong> Writing a scanner, a vault, and a DNS filter taught me how security tools see an attack, which makes their alerts easier for me to read.</li>
+    </ul>
+
+    <h2>What I am looking for</h2>
+    <p>A SOC analyst role in the Dallas Fort Worth area or remote, on a team where I can grow toward security engineering. I am glad to start on alert triage and learn how your environment works.</p>
+    <ul>
+      <li><strong>The work.</strong> Triaging alerts, investigating what they point to, and writing and tuning the detections behind them, the same loop I practiced in my home SOC lab.</li>
+      <li><strong>Where.</strong> On site or hybrid anywhere in Dallas Fort Worth, or fully remote.</li>
+      <li><strong>Where I want to grow.</strong> Into security engineering: building the detections and tools a SOC depends on, the way I am building Porchlight.</li>
+    </ul>
+    <p>Email me at <a href={`mailto:${site.email}`}>{site.email}</a> or find me on <a href={site.linkedin_url} rel="noopener noreferrer">LinkedIn</a>. My resume has the full details.</p>
+    <div class="actions">
+      <a class="button button-primary" href={to('/resume/')}>Read my resume</a>
+      <a class="button button-secondary" href={to('/projects/')}>See my projects</a>
+    </div>
+  </div>
+</section>
+</Base>

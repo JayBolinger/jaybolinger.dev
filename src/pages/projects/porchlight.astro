@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site.mjs';
+import { linker, asset } from '../../lib/links.mjs';
+const path = '/projects/porchlight/';
+const to = linker(path);
+const file = (f) => asset(f, path);
+---
+<Base title="Porchlight | Jay Bolinger" description="Case study: Porchlight, a Windows endpoint security suite with an AI assistant in testing, plus malware scanning, parental controls, a password manager, and room for your own threat data." path={path} nav="projects">
+<div class="wrap">
+  <header class="case-head">
+    <p class="crumbs"><a href={to('/projects/')}>Projects</a> / Porchlight</p>
+    <h1>Porchlight</h1>
+    <p class="lead">A Windows endpoint security suite I am building from scratch, now with an AI assistant in testing. Anyone can install it and be protected, and technical users can tune it and feed it their own threat data.</p>
+    <dl class="meta-grid">
+      <div><dt>Role</dt><dd>Founder and sole developer, Porch Light Security LLC</dd></div>
+      <div><dt>Status</dt><dd>All four layers working, in active testing before release</dd></div>
+      <div><dt>Built with</dt><dd>Python, Rust, Chrome MV3, YARA, Windows services</dd></div>
+      <div><dt>Source</dt><dd>Private while the product moves toward release</dd></div>
+    </dl>
+  </header>
+</div>
+
+<section class="section" aria-labelledby="why">
+  <div class="wrap prose">
+    <h2 id="why">Why I built it</h2>
+    <p>Most security software assumes the person using it knows what a DNS resolver or a hash is. The people most likely to click a bad link usually do not. Porchlight is built for them: one install, sensible defaults, and plain language when something gets blocked.</p>
+    <p>It also goes further for people who want more control. Porchlight is meant to be highly customizable. A technical user can supply their own datasets, or pull malware information straight from sources like MalwareBazaar, and Porchlight puts that data to work protecting the machine.</p>
+    <p>I also wanted to understand endpoint security from the inside. A security tool's alerts are easier to read when you have built one yourself.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="origin">
+  <div class="wrap stack">
+    <div class="prose">
+      <h2 id="origin">Where it started</h2>
+      <p>Porchlight began as <a href={`${site.repo_url}/blob/main/mal_scan_v1.py`} rel="noopener noreferrer"><code>mal_scan_v1.py</code></a>, a 192-line Python script that hashed every file in a folder with MD5, SHA1, and SHA256 and compared the results against a public malware hash database. It worked, and its limits became the roadmap.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Limit of the first script</th><th scope="col">How Porchlight answers it</th></tr></thead>
+        <tbody>
+          <tr><td>Exact hash matching misses any modified sample</td><td>Signature and behavior scanning, YARA rules, and machine learning detection across 2.3M+ samples</td></tr>
+          <tr><td>Checked a single public hash database</td><td>Takes your own datasets, and pulls malware information from sources like MalwareBazaar</td></tr>
+          <tr><td>Scanned only when someone ran it by hand</td><td>Real time, on-access scanning from a Windows service</td></tr>
+          <tr><td>Flagged files but left them in place</td><td>Automatic quarantine</td></tr>
+          <tr><td>Hardcoded paths for one user account</td><td>Installed service with least privilege that restarts itself if it stops</td></tr>
+          <tr><td>Only looked at files on disk</td><td>Added parental controls, web filtering, and password management</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="architecture">
+  <div class="wrap stack">
+    <div class="section-head">
+      <h2 id="architecture">Architecture</h2>
+      <p>Defense in depth, ordered from the outside in. A threat that slips past one layer still has to get through the next.</p>
+    </div>
+    <div class="feature">
+      <ol class="layers" aria-label="Porchlight defense layers, outside in">
+        <li><div class="layer-name">Network<span>DNS</span></div><div class="layer-body"><strong>Category DNS filtering</strong> powers the parental controls. It blocks whole categories of websites, along with ads and trackers, before a connection opens, and enforces SafeSearch.</div></li>
+        <li><div class="layer-name">Browser<span>Chrome MV3</span></div><div class="layer-body"><strong>Hardened extension</strong> for autofill and inline vault unlock. It never stores secrets itself.</div></li>
+        <li><div class="layer-name">Secrets<span>Rust</span></div><div class="layer-body"><strong>Zero-knowledge vault</strong> that stores passwords encrypted with keys the user controls.</div></li>
+        <li><div class="layer-name">Files<span>Service</span></div><div class="layer-body"><strong>On-access scanner</strong> that checks files as they are written or opened, using signatures, behavior, YARA rules, and machine learning, then quarantines what it catches.</div></li>
+      </ol>
+      <div class="feature-copy">
+        <p class="kicker">Runs as</p>
+        <p>A Windows service with only the privileges each component needs. If the service is killed, it brings itself back, so malware cannot simply turn protection off.</p>
+        <p class="kicker">Built for</p>
+        <p>Home users on Windows, from people with no technical background to people who want to tune every setting.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="decisions">
+  <div class="wrap prose">
+    <h2 id="decisions">Engineering decisions</h2>
+
+    <h3>The vault is written in Rust</h3>
+    <p>The vault is the one component that holds the user's most sensitive data, so I wrote it in a memory-safe language. Keys are derived with Argon2id, which is deliberately expensive to brute force on GPUs. Entries are sealed with AES-256-GCM, which detects tampering as well as hiding the data. Key custody is backed by the TPM, so a copied vault file is not enough to open it on another machine.</p>
+
+    <h3>The browser extension cannot reach the vault on its own terms</h3>
+    <p>The Chrome extension talks to the vault through native messaging, and the native host checks the calling origin on every request. A web page, or a different extension, cannot ask the vault for anything.</p>
+
+    <h3>DNS filtering has to block its own bypass</h3>
+    <p>Browsers can send DNS over HTTPS straight to a public resolver, which skips local filtering entirely. Porchlight blocks that bypass, so the filter cannot be sidestepped by a browser setting.</p>
+
+    <h3>Fixing a slow parser by reading less</h3>
+    <p>Scanning Windows executables flooded the logs with PE parser warnings and slowed every scan. The parser was reading every section of every file. Switching to a fast load that reads only the headers the engines need removed the warning flood and made parsing much faster.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ai">
+  <div class="wrap prose">
+    <h2 id="ai">In testing: an AI assistant that cannot act alone</h2>
+    <p>I am testing and integrating a model layer that explains scan results in plain language. It is built to research a confirmed malware hash and tell the user what that family does, and to help sort a YARA match into a false positive or a real threat by checking the file's hash reputation.</p>
+    <ul>
+      <li><strong>Provider-agnostic.</strong> Any local or cloud model plugs into the same interface.</li>
+      <li><strong>Local-first.</strong> Ollama runs the model on the device by default. Cloud models are opt-in.</li>
+      <li><strong>The model proposes, code enforces.</strong> The model can suggest an action, but only the user can confirm it, and that rule lives in code rather than in a prompt the model could be talked out of.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="next">
+  <div class="wrap two-col">
+    <div class="prose">
+      <h2 id="next">What is next</h2>
+      <p>A control app where every setting can be adjusted, so each user can decide how Porchlight protects their machine.</p>
+      <p>After that, Porchlight moves to mobile, starting with Android. The plan uses a local VpnService for filtering, Android Keystore and BiometricPrompt for the vault, and parent and child accounts backed by a new cloud service.</p>
+    </div>
+    <div class="prose">
+      <h2>Before release</h2>
+      <ul>
+        <li>Code signing certificate</li>
+        <li>Licensing for threat feeds and YARA rule sets</li>
+        <li>End user license agreement and privacy policy</li>
+        <li>Security hardening review</li>
+      </ul>
+      <p class="note">A recorded walkthrough and an in-browser demo running on sample data are in progress.</p>
+    </div>
+  </div>
+</section>
+</Base>

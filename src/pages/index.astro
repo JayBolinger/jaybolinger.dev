@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.mjs';
+import { linker, asset } from '../lib/links.mjs';
+import ProjectCard from '../components/ProjectCard.astro';
+import LaneRope from '../components/LaneRope.astro';
+import LaneArt from '../components/LaneArt.astro';
+import { home } from '../data/projects.mjs';
+const path = '/';
+const to = linker(path);
+const file = (f) => asset(f, path);
+---
+<Base title="Jay Bolinger" description="Jay Bolinger is building Porchlight, a Windows endpoint security suite with an AI assistant, and wants to be a security analyst who builds his own tools." path={path} nav="home">
+<div class="wrap">
+  <section class="hero" aria-labelledby="hero-name">
+    <div class="hero-copy">
+    <h1 id="hero-name">Jay Bolinger</h1>
+    <p class="lead">I am building Porchlight, a Windows endpoint security suite, and I want to be a security analyst who builds his own tools.</p>
+    <p class="sub">Eight years of swim coaching and four years of teaching taught me patience, and to always look at the hard data before jumping to a conclusion. Working with students showed me how to explain complex ideas by breaking them down to their core parts and drawing parallels to things people already understand.</p>
+    <div class="actions">
+      <a class="button button-primary" href={to('/projects/porchlight/')}>See Porchlight</a>
+      <a class="button button-secondary" href={to('/resume/')}>Read my resume</a>
+    </div>
+    </div>
+    <LaneArt />
+    <dl class="facts">
+      <div><dt>Certification</dt><dd>CompTIA Security+ <a class="verify" href={`${site.credly_url}`} rel="noopener noreferrer">Verify on Credly</a></dd></div>
+      <div><dt>Education</dt><dd>B.A. Interdisciplinary Studies, UT Dallas</dd></div>
+      <div><dt>Training</dt><dd>UT Dallas Cybersecurity Bootcamp, 480+ hours</dd></div>
+      <div><dt>Based in</dt><dd>{site.location}</dd></div>
+    </dl>
+  </section>
+</div>
+
+<LaneRope />
+
+<section class="section" aria-labelledby="flagship">
+  <div class="wrap">
+    <div class="feature">
+      <div class="feature-copy">
+        <p class="kicker">What I am building</p>
+        <h2 id="flagship">Porchlight</h2>
+        <p>An endpoint security suite for Windows that I designed and built myself, now adding an AI assistant that explains what it finds. Someone with no technical background can install it and be protected. A technical user can go further, feeding it their own threat data and tuning how it protects the machine.</p>
+        <p>Next on the roadmap is a control app for adjusting every setting, then a mobile version.</p>
+        <p><a href={to('/projects/porchlight/')}>See Porchlight</a></p>
+      </div>
+      <ul class="layers layers-features" aria-label="What Porchlight does">
+        <li><div class="layer-name">Malware scanning</div><div class="layer-body">Signature and behavior scanning, plus YARA rules and machine learning, with automatic quarantine.</div></li>
+        <li><div class="layer-name">Threat data</div><div class="layer-body">Supply your own datasets, or pull malware information straight from sources like MalwareBazaar, and Porchlight uses it to protect the machine.</div></li>
+        <li><div class="layer-name">Parental controls</div><div class="layer-body">Website filtering by category, SafeSearch, and ad and tracker blocking.</div></li>
+        <li><div class="layer-name">Password manager</div><div class="layer-body">An encrypted vault, plus a browser extension that fills in your logins.</div></li>
+        <li><div class="layer-name">AI assistant, in testing</div><div class="layer-body">Double-checks what the scanner catches, explains it in plain language, and suggests a next step. It runs on the PC by default and cannot act without your OK.</div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<LaneRope />
+
+<section class="section" aria-labelledby="more-work">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="more-work">Professional development</h2>
+      <p>Hands-on projects I take on to grow my technical skills.</p>
+    </div>
+    <ul class="cards">{home.map((p) => <li><ProjectCard project={p} to={to} /></li>)}</ul>
+    <p class="note"><a href={to('/projects/')}>See all projects</a></p>
+  </div>
+</section>
+</Base>

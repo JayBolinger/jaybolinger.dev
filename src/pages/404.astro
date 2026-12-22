@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.mjs';
+import { linker, asset } from '../lib/links.mjs';
+const path = '/404/';
+const to = linker(path);
+const file = (f) => asset(f, path);
+---
+<Base title="Page not found | Jay Bolinger" description="This page does not exist." path={path} nav="" noindex>
+<div class="wrap">
+  <header class="case-head">
+    <h1>That page does not exist</h1>
+    <p class="lead">The link may be old, or the address may have a typo.</p>
+    <div class="actions">
+      <a class="button button-primary" href={to('/')}>Go to the home page</a>
+      <a class="button button-secondary" href={to('/projects/')}>Browse projects</a>
+    </div>
+  </header>
+</div>
+</Base>

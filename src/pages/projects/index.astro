@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/site.mjs';
+import { linker, asset } from '../../lib/links.mjs';
+import ProjectCard from '../../components/ProjectCard.astro';
+import LaneRope from '../../components/LaneRope.astro';
+import { projects } from '../../data/projects.mjs';
+const path = '/projects/';
+const to = linker(path);
+const file = (f) => asset(f, path);
+---
+<Base title="Projects | Jay Bolinger" description="Hands-on projects Jay Bolinger takes on to grow his technical skills: Porchlight, a home SOC lab, a malware hash scanner, a red and blue team capstone, a penetration test, swim analytics, and a Christmas Eve swim RPG." path={path} nav="projects">
+<div class="wrap">
+  <header class="case-head">
+    <h1>Projects</h1>
+    <p class="lead">Hands-on projects I take on to grow my technical skills, newest first. Lab reports and scripts are in my <a href={`${site.repo_url}`} rel="noopener noreferrer">GitHub repository</a>.</p>
+  </header>
+
+  <ul class="cards">{projects.map((p) => <li><ProjectCard project={p} to={to} /></li>)}</ul>
+</div>
+</Base>

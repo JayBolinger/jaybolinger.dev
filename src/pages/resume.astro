@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site.mjs';
+import { linker, asset } from '../lib/links.mjs';
+const path = '/resume/';
+const to = linker(path);
+const file = (f) => asset(f, path);
+---
+<Base title="Resume | Jay Bolinger" description="Resume of Matthew (Jay) Bolinger, CompTIA Security+ certified and seeking SOC analyst roles." path={path} nav="resume">
+<div class="wrap">
+  <header class="resume-head">
+    <h1>{site.legal_name}</h1>
+    <p class="lead">Seeking SOC analyst roles</p>
+    <p class="contact-line">
+      <span>{site.location}</span>
+      <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href={`${site.github_url}`} rel="noopener noreferrer">github.com/{site.github_user}</a>
+      <a href={`${site.linkedin_url}`} rel="noopener noreferrer">{site.linkedin_display}</a>
+    </p>
+    <p class="no-print"><a class="button button-secondary" href={file('/resume.pdf')}>Download PDF</a></p>
+  </header>
+
+  <section class="resume-section" aria-labelledby="r-summary">
+    <h2 id="r-summary">Summary</h2>
+    <div class="entries">
+      <p>CompTIA Security+ certified security professional with hands-on experience building endpoint security software, operating a SOC environment, writing detection rules mapped to MITRE ATT&amp;CK, and running red and blue team exercises. Founded Porch Light Security LLC to build Windows security software for everyday users. Combines technical skill in Splunk, EDR, malware detection, and incident response with 8+ years of leadership in coaching and education, and the ability to explain technical concepts clearly to people who are not technical.</p>
+    </div>
+  </section>
+
+  <section class="resume-section" aria-labelledby="r-skills">
+    <h2 id="r-skills">Skills</h2>
+    <dl class="skills">
+      <div><dt>Security operations</dt><dd>SIEM monitoring, log analysis and correlation, alert triage, EDR investigation, IDS/IPS tuning, incident response, threat hunting, vulnerability assessment, malware detection, root cause analysis, AI security</dd></div>
+      <div><dt>Endpoint security</dt><dd>Multi-engine malware detection, YARA, Windows internals, TPM key custody, secure service hardening, real-time scanning</dd></div>
+      <div><dt>Security tools</dt><dd>Splunk (SPL), Sysmon, Snort, EDR platforms, Wireshark, Nmap, Metasploit, Burp Suite, Nessus, OSINT, Active Directory</dd></div>
+      <div><dt>Networking</dt><dd>TCP/IP, DNS, DHCP, firewalls, network monitoring, packet capture analysis, DNS over HTTPS, web filtering</dd></div>
+      <div><dt>Programming</dt><dd>Python, Rust, Bash, PowerShell</dd></div>
+      <div><dt>Frameworks</dt><dd>MITRE ATT&amp;CK, MITRE D3FEND, NIST Cybersecurity Framework</dd></div>
+      <div><dt>Platforms</dt><dd>Windows, Linux, virtualized environments, Microsoft 365, Google Workspace</dd></div>
+    </dl>
+  </section>
+
+  <section class="resume-section" aria-labelledby="r-certs">
+    <h2 id="r-certs">Certifications</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="entry-head"><h3>CompTIA Security+ <a class="note" href={`${site.credly_url}`} rel="noopener noreferrer">Verify on Credly</a></h3><span class="when">August 2025</span></div>
+      </article>
+      <article class="entry">
+        <div class="entry-head"><h3>Ethical AI: AI Essentials for Everyone</h3><span class="when">November 2025</span></div>
+        <p class="where">University of Cambridge, via Coursera</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="resume-section" aria-labelledby="r-projects">
+    <h2 id="r-projects">Projects</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="entry-head"><h3><a href={to('/projects/soc-lab/')}>Home SOC lab: Splunk SIEM and endpoint detection</a></h3><span class="when">March 2026</span></div>
+        <ul>
+          <li>Deployed Splunk Enterprise on a Windows endpoint with a full ingestion pipeline (Security, System, Application, Sysmon), and tuned Sysmon with the SwiftOnSecurity config for high-fidelity process, network, and file telemetry.</li>
+          <li>Wrote 10 SPL detection rules mapped to MITRE ATT&amp;CK covering brute force, credential compromise, suspicious PowerShell, command and control, and defense evasion, running as scheduled alerts on a live SOC dashboard.</li>
+        </ul>
+      </article>
+      <article class="entry">
+        <div class="entry-head"><h3><a href={to('/projects/red-blue-capstone/')}>Red team and blue team capstone</a></h3><span class="when">September 2025</span></div>
+        <ul>
+          <li>Simulated a full attack lifecycle on Ubuntu with two teammates (SSH compromise, msfvenom reverse shell, systemd persistence) using Metasploit, a Python HTTP server, and Bash, then switched to the blue team response: malware analysis, service removal, and UFW hardening.</li>
+        </ul>
+      </article>
+      <article class="entry">
+        <div class="entry-head"><h3><a href={to('/projects/pentest-report/')}>Network penetration test</a></h3><span class="when">September 2025</span></div>
+        <ul>
+          <li>Compromised all four hosts in a lab network through command injection, stolen SSH keys, a cracked administrator hash, and Metasploit's PsExec module, then delivered a remediation report with a fix for each finding.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="resume-section" aria-labelledby="r-exp">
+    <h2 id="r-exp">Experience</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="entry-head"><h3>Founder and Security Software Developer</h3><span class="when">September 2026 to present</span></div>
+        <p class="where">Porch Light Security LLC, Dallas Fort Worth, Texas</p>
+        <ul>
+          <li>Founded and operate Porch Light Security LLC, developing <a href={to('/projects/porchlight/')}>Porchlight</a>, a commercial Windows endpoint security suite for everyday users with no assumed technical background.</li>
+          <li>Architected a multi-layer protection stack: signature, YARA, and machine learning malware detection across 2.3M+ samples, real-time on-access scanning, automatic quarantine, and a self-healing, least-privilege Windows service.</li>
+          <li>Engineered a zero-knowledge password vault in Rust with TPM-backed key custody, Argon2id, and AES-256-GCM, paired with a hardened Chrome MV3 extension over origin-validated native messaging.</li>
+          <li>Implemented network-layer defenses including category-based DNS filtering, SafeSearch enforcement, ad and tracker blocking, and DNS-over-HTTPS bypass blocking.</li>
+          <li>Testing and integrating AI-powered threat analysis while managing the full product lifecycle (architecture, development, testing, and documentation) as sole proprietor.</li>
+        </ul>
+      </article>
+      <article class="entry">
+        <div class="entry-head"><h3>Head Swim and Dive Coach</h3><span class="when">August 2022 to present</span></div>
+        <p class="where">Lovejoy High School, Lovejoy ISD, Allen, Texas</p>
+        <ul>
+          <li>Grew team points at the UIL 5A State Championships by an average of 126.9% per year, from 13 to 152 points between 2021 and 2024, using a data-driven training plan.</li>
+          <li>Raised team rankings by 25% per year (boys from 50th to 10th, girls from 48th to 12th) by analyzing performance metrics for 40+ athletes.</li>
+          <li>Solely designed and implemented all training curriculum, season plans, meet scheduling, and competition logistics for a 40+ athlete program, and maintained all compliance documentation.</li>
+          <li>Built a Claude and Google Apps Script pipeline that parses meet results PDFs, matches Lovejoy swimmers, and updates team best times, event rankings, and an athlete-facing time tracker.</li>
+        </ul>
+      </article>
+      <article class="entry">
+        <div class="entry-head"><h3>Physical Education Teacher</h3><span class="when">August 2022 to present</span></div>
+        <p class="where">Sloan Creek Intermediate, Lovejoy ISD, Fairview, Texas</p>
+        <ul>
+          <li>Managed performance data for 400 student profiles a year with 100% compliance with district reporting standards.</li>
+          <li>Authored original PE curriculum aligned with Texas Education Agency standards, delivering daily instruction across multiple grade levels for 600+ students.</li>
+          <li>Resolved 50+ student issues a year with 10+ staff members and parents, 95% of them within 24 hours.</li>
+        </ul>
+      </article>
+      <article class="entry">
+        <div class="entry-head"><h3>Head Age-Group Coach</h3><span class="when">May 2017 to present</span></div>
+        <p class="where">Metroplex Aquatics, Allen, Texas</p>
+        <ul>
+          <li>Planned annual training cycles, designed and distributed practice curriculum to 5+ coaches, and managed meet schedules and athlete entries for 100+ athletes.</li>
+          <li>Improved athlete performance by 14.2% a year; moved two athletes from the 75th to the 99th percentile regionally and one into the national top 50 for their age group.</li>
+          <li>Supervised and coordinated assistant coaches, and maintained ongoing communication with parents and club leadership.</li>
+          <li>Built a <a href={to('/projects/swim-analytics/')}>Google Apps Script analytics tool</a> that predicts swimmer times and generates group reports for the coaching staff.</li>
+          <li>Connected Claude to Google Sheets so a photo of test set results is read and logged to the club's swimmer time database automatically.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="resume-section" aria-labelledby="r-edu">
+    <h2 id="r-edu">Education</h2>
+    <div class="entries">
+      <article class="entry">
+        <div class="entry-head"><h3>Cybersecurity Bootcamp</h3><span class="when">2025</span></div>
+        <p class="where">University of Texas at Dallas, powered by Fullstack Academy</p>
+        <ul><li>480+ hours of hands-on training in SIEM (Splunk), threat hunting, penetration testing (Kali Linux), and incident response across 10+ projects.</li></ul>
+      </article>
+      <article class="entry">
+        <div class="entry-head"><h3>Bachelor of Arts, Interdisciplinary Studies</h3><span class="when">2018 to 2022</span></div>
+        <p class="where">University of Texas at Dallas</p>
+      </article>
+    </div>
+  </section>
+</div>
+</Base>
