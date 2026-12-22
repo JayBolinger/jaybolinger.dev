@@ -15,7 +15,7 @@ const file = (f) => asset(f, path);
     <p class="disclosure"><strong>Built with Claude.</strong> I am building Porchlight with Claude, an AI model made by Anthropic. I decide what Porchlight does and how it works, and Claude helps me write the code.</p>
     <dl class="meta-grid">
       <div><dt>Role</dt><dd>Founder and sole developer using Claude, Porch Light Security LLC</dd></div>
-      <div><dt>Status</dt><dd>All four layers working, in active testing before release</dd></div>
+      <div><dt>Status</dt><dd>Working and in testing before release, with anti-phishing in development</dd></div>
       <div><dt>Built with</dt><dd>Claude, Python, Rust, Chrome MV3, YARA, Windows services</dd></div>
       <div><dt>Source code</dt><dd>Private while the product moves toward release</dd></div>
       <div><dt>Website</dt><dd><a href={site.porchlight_url} rel="noopener noreferrer">{site.porchlight_display}</a></dd></div>
@@ -43,11 +43,11 @@ const file = (f) => asset(f, path);
       <table>
         <thead><tr><th scope="col">Limit of the first script</th><th scope="col">How Porchlight answers it</th></tr></thead>
         <tbody>
-          <tr><td>Exact hash matching misses any modified sample</td><td>Signature and behavior scanning, YARA rules, and machine learning detection across 2.3M+ samples</td></tr>
+          <tr><td>Exact hash matching misses any modified sample</td><td>YARA rules, file structure checks, a machine learning model, and ransomware decoys, alongside nearly 2.3 million known malware hashes</td></tr>
           <tr><td>Checked a single public hash database</td><td>Takes your own datasets, and pulls malware information from sources like MalwareBazaar</td></tr>
-          <tr><td>Scanned only when someone ran it by hand</td><td>Real time, on-access scanning from a Windows service</td></tr>
-          <tr><td>Flagged files but left them in place</td><td>Automatic quarantine</td></tr>
-          <tr><td>Hardcoded paths for one user account</td><td>Installed service with least privilege that restarts itself if it stops</td></tr>
+          <tr><td>Scanned only when someone ran it by hand</td><td>Real-time scanning from a Windows service, the moment a file lands or changes</td></tr>
+          <tr><td>Flagged files but left them in place</td><td>Automatic quarantine for confirmed malware, and the user's decision for anything less certain</td></tr>
+          <tr><td>Hardcoded paths for one user account</td><td>Installed Windows services that restart if they crash and that a standard account cannot stop</td></tr>
           <tr><td>Only looked at files on disk</td><td>Added parental controls, web filtering, and password management</td></tr>
         </tbody>
       </table>
@@ -59,21 +59,93 @@ const file = (f) => asset(f, path);
   <div class="wrap stack">
     <div class="section-head">
       <h2 id="architecture">Architecture</h2>
-      <p>Defense in depth, ordered from the outside in. A threat that slips past one layer still has to get through the next.</p>
+      <p>Defense in depth, ordered from the outside in. A threat that slips past one layer still has to get through the next. This is what the code does today, read from the source.</p>
     </div>
-    <div class="feature">
-      <ol class="layers" aria-label="Porchlight defense layers, outside in">
-        <li><div class="layer-name">Network<span>DNS</span></div><div class="layer-body"><strong>Category DNS filtering</strong> powers the parental controls. It blocks whole categories of websites, along with ads and trackers, before a connection opens, and enforces SafeSearch.</div></li>
-        <li><div class="layer-name">Browser<span>Chrome MV3</span></div><div class="layer-body"><strong>Hardened extension</strong> for autofill and inline vault unlock. It never stores secrets itself.</div></li>
-        <li><div class="layer-name">Secrets<span>Rust</span></div><div class="layer-body"><strong>Zero-knowledge vault</strong> that stores passwords encrypted with keys the user controls.</div></li>
-        <li><div class="layer-name">Files<span>Service</span></div><div class="layer-body"><strong>On-access scanner</strong> that checks files as they are written or opened, using signatures, behavior, YARA rules, and machine learning, then quarantines what it catches.</div></li>
+    <div class="depth-grid">
+    <figure class="depth" aria-labelledby="depth-cap">
+      <figcaption id="depth-cap" class="depth-cap">Five layers between the internet and your data. Each one works and is in testing, except where marked.</figcaption>
+      <p class="depth-end"><span>Outside: websites, downloads, and every link you click</span></p>
+      <ol class="depth-layers">
+        <li>
+          <div class="depth-card">
+            <div class="depth-head"><h3>Network</h3><p class="depth-tech">DNS filter, a Windows service</p></div>
+            <p class="depth-stops">Stops known malware and phishing sites, and anything a parent blocks, before a connection opens.</p>
+            <ul class="depth-points">
+              <li>A local resolver that every network adapter points at. Allowed lookups go upstream encrypted, over DNS over HTTPS.</li>
+              <li>Malware and phishing blocking is always on. Website categories, ads and trackers, SafeSearch in Chrome, and YouTube's restricted mode are a parent's choice.</li>
+              <li>Firewall rules close the usual ways around it: DNS to any other server, DNS over TLS, and encrypted DNS sent straight to public resolvers.</li>
+              <li>Fails closed. If the resolver stops answering, a watchdog running as SYSTEM restarts it instead of handing back an unfiltered connection.</li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <div class="depth-card">
+            <div class="depth-head"><h3>Browser</h3><p class="depth-tech">Chrome extension, Manifest V3</p></div>
+            <p class="depth-stops">Stops logins from being handed to the wrong site.</p>
+            <ul class="depth-points">
+              <li>Fills a saved login only on the site it belongs to. The vault's native messaging host makes that call, not the web page.</li>
+              <li>Shows a clear block page when the DNS filter stops a site, and never stores a password itself.</li>
+              <li><span class="state state-active">In development</span> Phishing warnings for lookalikes of sites you have a password for (swapped or look-alike characters, hidden punycode), fakes of about 55 of the most phished brands, and login forms that send a password to another site or over plain HTTP. The checks run inside the page and send nothing anywhere.</li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <div class="depth-card">
+            <div class="depth-head"><h3>Files</h3><p class="depth-tech">File Guard, a Windows service</p></div>
+            <p class="depth-stops">Stops malware written to disk.</p>
+            <ul class="depth-points">
+              <li>Scans new and changed files the moment they land, with the same engine as a manual scan.</li>
+              <li>Four engines: nearly 2.3 million known malware hashes, file structure checks, YARA rules, and an EMBER2024 machine learning model.</li>
+              <li>A confidence engine weighs the signals. One weak signal is logged quietly. An alert takes strong evidence, or several signals that agree.</li>
+              <li>Quarantines on its own only when a hash match names a malware family and the file sits outside system folders. Everything else waits for the user. A quarantined file is scrambled so it cannot run, and it can be restored.</li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <div class="depth-card">
+            <div class="depth-head"><h3>Behavior</h3><p class="depth-tech">Ransomware guard, inside File Guard</p></div>
+            <p class="depth-stops">Catches ransomware that no signature knows yet.</p>
+            <ul class="depth-points">
+              <li>Hidden decoy files sit in the folders ransomware goes after first. Touching one raises the alarm.</li>
+              <li>Watches the list of Windows restore points, so wiping them does not go unnoticed.</li>
+              <li>It raises the alarm today. Naming and stopping the process behind an attack takes a kernel driver, which is designed but not yet built.</li>
+            </ul>
+          </div>
+        </li>
+        <li>
+          <div class="depth-card">
+            <div class="depth-head"><h3>Secrets</h3><p class="depth-tech">Vault core, written in Rust</p></div>
+            <p class="depth-stops">Stops password theft, even by someone holding a copy of the vault file.</p>
+            <ul class="depth-points">
+              <li>Keys derived with Argon2id at 256 MiB of memory. Entries sealed with AES-256-GCM.</li>
+              <li>Key custody backed by the TPM, with Windows DPAPI as the fallback.</li>
+              <li>Stays on the PC: no cloud copy and no account to breach.</li>
+              <li>Locks when idle, wipes key memory, and writes every save in full before it replaces the old file.</li>
+            </ul>
+          </div>
+        </li>
       </ol>
-      <div class="feature-copy">
-        <p class="kicker">Runs as</p>
-        <p>A Windows service with only the privileges each component needs. If the service is killed, it brings itself back, so malware cannot simply turn protection off.</p>
-        <p class="kicker">Built for</p>
-        <p>Home users on Windows, from people with no technical background to people who want to tune every setting.</p>
+      <p class="depth-core"><span>Inside: your files, your passwords, and your family's browsing</span></p>
+    </figure>
+    <div class="depth-around">
+      <div class="depth-panel">
+        <h3>Around every layer: tamper resistance</h3>
+        <ul>
+          <li>A standard account, like a child's, cannot stop the services, and Windows restarts them if they crash.</li>
+          <li>The settings that control protection carry a keyed signature. A settings file that fails its check is ignored in favor of safe defaults.</li>
+          <li>The scanner runs with full privileges, so it loads its rules only from folders a standard account cannot write.</li>
+          <li>The desktop app runs as the user and asks for admin rights through one guarded path.</li>
+        </ul>
       </div>
+      <div class="depth-panel">
+        <h3>Beside every layer: the AI assistant, in testing</h3>
+        <ul>
+          <li>Reads redacted summaries of what each layer reports. Secrets are stripped and file paths are cut down to the file name.</li>
+          <li>Proposes actions, and a gate in code denies every one until the user confirms it.</li>
+        </ul>
+        <p><a href="#ai">More on the assistant</a></p>
+      </div>
+    </div>
     </div>
   </div>
 </section>
@@ -83,16 +155,20 @@ const file = (f) => asset(f, path);
     <h2 id="decisions">Engineering decisions</h2>
 
     <h3>The vault is written in Rust</h3>
-    <p>The vault is the one component that holds the user's most sensitive data, so I wrote it in a memory-safe language. Keys are derived with Argon2id, which is deliberately expensive to brute force on GPUs. Entries are sealed with AES-256-GCM, which detects tampering as well as hiding the data. Key custody is backed by the TPM, so a copied vault file is not enough to open it on another machine.</p>
+    <p>The vault is the one component that holds the user's most sensitive data, so I wrote it in a memory-safe language. Keys are derived with Argon2id, which is deliberately expensive to brute force on GPUs. Entries are sealed with AES-256-GCM, which detects tampering as well as hiding the data. Key custody is backed by the TPM, with Windows DPAPI as the fallback, so a copied vault file is not enough to open it on another machine. The build checks for this, so a vault built without that protection cannot ship unnoticed.</p>
 
-    <h3>The browser extension cannot reach the vault on its own terms</h3>
-    <p>The Chrome extension talks to the vault through native messaging, and the native host checks the calling origin on every request. A web page, or a different extension, cannot ask the vault for anything.</p>
+    <h3>The extension never decides who gets a password</h3>
+    <p>The extension runs alongside every website, so it is not trusted to decide which site gets a password. That call happens in the native messaging host, a separate process. It matches the page against each saved entry using the Public Suffix List, and checks again before it releases a password. The master password can only be typed into the extension's own popup, which no website can script.</p>
 
-    <h3>DNS filtering has to block its own bypass</h3>
-    <p>Browsers can send DNS over HTTPS straight to a public resolver, which skips local filtering entirely. Porchlight blocks that bypass, so the filter cannot be sidestepped by a browser setting.</p>
+    <h3>The filter fails closed</h3>
+    <p>Browsers can send DNS over HTTPS straight to a public resolver, which skips local filtering entirely, so Porchlight's firewall rules block that, along with plain DNS to any other server and DNS over TLS. The harder question was what happens when the filter itself stops. I first built it to fail open, so a crash could never strand a family offline. Then I saw the flaw: if stopping the filter hands back an unfiltered connection, anyone who can stop it, a child included, has a reason to. Now a standard account cannot stop the service, and if the resolver dies, a watchdog running as SYSTEM restarts it instead of reopening the network. Turning the filter off no longer pays.</p>
 
-    <h3>Fixing a slow parser by reading less</h3>
-    <p>Scanning Windows executables flooded the logs with PE parser warnings and slowed every scan. The parser was reading every section of every file. Switching to a fast load that reads only the headers the engines need removed the warning flood and made parsing much faster.</p>
+    <h3>Acting alone only on certain evidence</h3>
+    <p>An early quick scan checked 554,806 files and reported ten threats. All ten were false positives. A LockBit rule fired on a Visual Studio library because the name of a Windows graphics function, Bitmap.LockBits, matched its strings. A PowerShell rule fired on Microsoft Edge's core library, a 200 MB file that happened to contain every string the rule looked for. A public malware feed listed a signed NVIDIA file that had been uploaded inside a malware bundle. Acting on those verdicts automatically would have broken Edge. I tightened the rules, and Porchlight now quarantines on its own only when a hash match names a malware family and the file sits outside system folders. Everything else alerts the user and waits for a decision.</p>
+
+    <h3>Faster scans without blind spots</h3>
+    <p>Fully parsing a Windows executable walks every resource and relocation table in the file, which on large installers took hundreds of seconds per file. The structure checks only need the headers, the section table, and the import table, so the parser now loads the headers fast and reads only the import directory. No check lost its input, and the file is still read end to end: every executable is hashed in full, YARA scans the whole file, and the machine learning model extracts its own 2,568 features.</p>
+    <p>The scan takes a shortcut only for files that have earned it. A validly signed program from a trusted publisher skips the heuristic checks, but it is still hashed and scored by the model. Anything unsigned or unknown gets every check, and Deep Scan turns every shortcut off. The flood of parser warnings turned out to come from the machine learning library, so a filter now drops only the warnings known to be harmless and still shows any it does not recognize.</p>
   </div>
 </section>
 
@@ -104,6 +180,8 @@ const file = (f) => asset(f, path);
       <li><strong>Provider-agnostic.</strong> Any local or cloud model plugs into the same interface.</li>
       <li><strong>Local-first.</strong> Ollama runs the model on the device by default. Cloud models are opt-in.</li>
       <li><strong>The model proposes, code enforces.</strong> The model can suggest an action, but only the user can confirm it, and that rule lives in code rather than in a prompt the model could be talked out of.</li>
+      <li><strong>Secrets never reach the model.</strong> A redaction layer strips them out first, and file paths are cut down to the file name.</li>
+      <li><strong>Verdicts only get more careful.</strong> The assistant can make a verdict more cautious, never less. A known-bad hash is never downgraded.</li>
     </ul>
     <h3>Where it is going: your personal cybersecurity agent</h3>
     <p>The goal is an assistant that looks after the machine the way a security analyst would. These are planned, not built yet.</p>

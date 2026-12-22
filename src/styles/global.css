@@ -122,9 +122,39 @@ code, kbd, pre { font-family: var(--font-mono); font-size: 15px; }
 .layers > li { padding: var(--space-4) var(--space-6); background: var(--surface); border-radius: var(--radius-lg); }
 .layer-name { font: 700 18px/1.3 var(--font-display); font-variation-settings: "wdth" 112; }
 .layer-body { margin-top: var(--space-1); color: var(--ink-muted); }
-ol.layers { counter-reset: layer; }
-ol.layers > li { counter-increment: layer; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: var(--space-3); }
-ol.layers > li::before { content: counter(layer); grid-row: 1 / span 2; color: var(--accent-ink); font: 800 24px/1.1 var(--font-display); font-variation-settings: "wdth" 125; }
+
+/* Porchlight architecture: defense in depth, outside in. One rail runs from the outside ring, through a
+   numbered marker per layer, to the dot at the core: the path a threat would have to take. The panels
+   beside it are what wraps every layer, so they get a dashed edge instead of a place on the rail. */
+.depth-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+.depth { --mark: 40px; display: grid; gap: var(--space-4); margin: 0; }
+.depth-cap { color: var(--ink-muted); font-size: 14px; line-height: 1.45; }
+.depth-end, .depth-core, .depth-layers > li { position: relative; display: grid; grid-template-columns: var(--mark) minmax(0, 1fr); column-gap: var(--space-4); align-items: start; }
+.depth-end { color: var(--ink-muted); font-size: 14px; line-height: 20px; font-weight: 600; }
+.depth-end::before { content: ""; position: relative; z-index: 1; justify-self: center; width: 12px; height: 12px; margin-top: 4px; border: 2px solid var(--edge); border-radius: var(--radius-pill); background: var(--ground); }
+.depth-core::before { content: ""; position: relative; z-index: 1; justify-self: center; width: 14px; height: 14px; margin-top: 23px; border-radius: var(--radius-pill); background: var(--accent-ink); }
+.depth-core > span { padding: var(--space-4) var(--space-6); background: var(--band); color: var(--on-band); border-radius: var(--radius-lg); font-weight: 600; }
+.depth-end::after, .depth-core::after, .depth-layers > li::after { content: ""; position: absolute; left: calc(var(--mark) / 2 - 1px); width: 2px; background: var(--edge); }
+.depth-end::after { top: 10px; bottom: calc(-1 * var(--space-4)); }
+.depth-layers > li::after { top: 0; bottom: calc(-1 * var(--space-4)); }
+.depth-core::after { top: 0; height: 30px; }
+.depth-layers { display: grid; gap: var(--space-4); list-style: none; padding: 0; counter-reset: depth; }
+.depth-layers > li { counter-increment: depth; }
+.depth-layers > li::before { content: counter(depth); position: relative; z-index: 1; display: grid; place-items: center; width: var(--mark); height: var(--mark); border-radius: var(--radius-pill); background: var(--band); color: var(--on-band); font: 800 20px/1 var(--font-display); font-variation-settings: "wdth" 125; }
+.depth-card { display: grid; gap: var(--space-2); padding: var(--space-4) var(--space-6); background: var(--surface); border-radius: var(--radius-lg); }
+.depth-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.depth-tech { color: var(--ink-muted); font-size: 14px; line-height: 1.45; font-weight: 500; }
+.depth-stops { font-weight: 600; }
+.depth-points, .depth-panel ul { display: grid; gap: var(--space-2); padding-left: 1.25em; list-style: disc; color: var(--ink-muted); font-size: 16px; line-height: 1.55; }
+.depth-points .state { margin-right: var(--space-1); }
+.depth-around { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--space-4); }
+.depth-panel { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-4) var(--space-6); border: 1px dashed var(--edge); border-radius: var(--radius-lg); }
+@media (max-width: 960px) { .depth-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .depth { --mark: 32px; }
+  .depth-layers > li::before { font-size: 17px; }
+  .depth-card, .depth-panel, .depth-core > span { padding-inline: var(--space-4); }
+}
 
 /* ProjectCard grid. */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: var(--space-6); list-style: none; padding: 0; }
