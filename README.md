@@ -40,6 +40,8 @@ The site deploys as a Cloudflare Worker with static assets, built from GitHub by
 - Deploy command: `npx wrangler deploy` (uses the Wrangler version pinned in `package.json`)
 - Node version: read from `.nvmrc`
 
+The custom domain is attached in the Cloudflare dashboard (Worker > Domains), not in `wrangler.jsonc`. `workers_dev` and `preview_urls` are off, so the site answers only at its own domain. Keep `routes` out of `wrangler.jsonc` unless the domain moves into it, or Wrangler will replace the dashboard setting on the next deploy.
+
 ## Before each release
 
 1. Run `npm audit` and fix anything it reports.

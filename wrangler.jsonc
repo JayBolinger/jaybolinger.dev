@@ -6,6 +6,10 @@
   // Must match the Worker's name in the Cloudflare dashboard.
   "name": "jaybolinger-dev",
   "compatibility_date": "2026-12-07",
+  // Serve the site only at its own domain. The domain itself is attached in the Cloudflare
+  // dashboard, so this file has no "routes" key: Wrangler then leaves the dashboard's domain alone.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     // /projects serves /projects/index.html at /projects/, matching the site's trailing slashes.
