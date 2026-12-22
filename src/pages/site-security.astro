@@ -54,7 +54,7 @@ const file = (f) => asset(f, path);
 <section class="section" aria-labelledby="build">
   <div class="wrap prose">
     <h2 id="build">How it is built</h2>
-    <p>The pages are built with Astro into plain HTML and CSS, so nothing from the build runs in your browser. The build itself has two direct dependencies, Astro and its sitemap plugin, pinned to exact versions with a lockfile. Install scripts are turned off, and <code>npm audit</code> runs before every release. Fonts are self-hosted under the SIL Open Font License.</p>
+    <p>The pages are built with Astro into plain HTML and CSS, so nothing from the build runs in your browser. Two direct dependencies build it, Astro and its sitemap plugin, and Cloudflare's deploy tool, Wrangler, uploads it. All three are pinned to exact versions with a lockfile. Install scripts are turned off, and <code>npm audit</code> runs before every release. Fonts are self-hosted under the SIL Open Font License.</p>
     <p>You can check the headers yourself with <a href={`https://securityheaders.com/?q=${site.domain}&followRedirects=on`} rel="noopener noreferrer">securityheaders.com</a> or <a href={`https://developer.mozilla.org/en-US/observatory/analyze?host=${site.domain}`} rel="noopener noreferrer">Mozilla Observatory</a>.</p>
     <p>Found a problem? Email <a href={`mailto:${site.email}`}>{site.email}</a>. I will reply.</p>
   </div>

@@ -29,12 +29,15 @@ Run these from the project folder.
 | `src/styles/global.css` | Layout and component styles. |
 | `src/components/` | ProjectCard, LaneRope (section divider) and LaneArt (the home page picture). |
 | `src/pages/.well-known/security.txt.js` | Writes `security.txt` with a fresh expiry date on every build. |
-| `public/` | Fonts with their OFL licenses, favicon, `resume.pdf`, `robots.txt`, and `_headers` (security headers for Cloudflare Pages). |
+| `public/` | Fonts with their OFL licenses, favicon, `resume.pdf`, `robots.txt`, and `_headers` (security headers that Cloudflare applies to every response). |
 
-## Deploy on Cloudflare Pages
+## Deploy on Cloudflare Workers
 
+The site deploys as a Cloudflare Worker with static assets, built from GitHub by Workers Builds. `wrangler.jsonc` holds the settings.
+
+- Worker name: `jaybolinger-dev` (must match `name` in `wrangler.jsonc`)
 - Build command: `npm run build`
-- Build output directory: `dist`
+- Deploy command: `npx wrangler deploy` (uses the Wrangler version pinned in `package.json`)
 - Node version: read from `.nvmrc`
 
 ## Before each release

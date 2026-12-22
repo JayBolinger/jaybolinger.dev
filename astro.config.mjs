@@ -3,7 +3,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 // ARTIFACT=1 builds a file-based copy (about.html, projects/soc-lab.html) for previews
-// that serve plain files. The normal build uses clean URLs for Cloudflare Pages.
+// that serve plain files. The normal build uses clean URLs for Cloudflare.
 const fileMode = process.env.ARTIFACT === '1';
 
 export default defineConfig({

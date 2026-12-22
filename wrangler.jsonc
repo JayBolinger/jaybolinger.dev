@@ -1,0 +1,16 @@
+// Cloudflare Workers settings for jaybolinger.dev.
+// The site is static: Workers serves the built files in dist/ and runs no code of its own.
+// public/_headers (copied into dist/) sets the security headers on every response.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "jaybolinger-dev",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./dist",
+    // /projects serves /projects/index.html at /projects/, matching the site's trailing slashes.
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths get the site's own 404 page with a 404 status.
+    "not_found_handling": "404-page"
+  }
+}
