@@ -11,6 +11,7 @@ export const projects = [
     "summary": "An endpoint security suite for Windows: malware scanning, parental controls, and a password manager in one install, with an AI assistant in testing that explains what the scanner finds.",
     "applies": "Building the tools that raise alerts teaches me how they see an attack, which makes their alerts easier for me to read.",
     "tags": [
+      "Claude",
       "Python",
       "Rust",
       "YARA",
@@ -23,7 +24,7 @@ export const projects = [
     "href": "/projects/christmas-swim-rpg/",
     "external": false,
     "status": "done",
-    "date": "2023 to 2026",
+    "date": "December 2026",
     "summary": "A Christmas Eve tradition that turns a hard practice into a game. It started in 2023 as a series of challenge sets and has grown every year since, into a full RPG in 2026 with hit points, damage, and a tracker I built with Claude.",
     "applies": "It shows that I can build what I picture, and that I keep growing what I build.",
     "tags": [
@@ -43,6 +44,20 @@ export const projects = [
     "applies": "Turning messy input into clean records is the same job as getting logs parsed before they reach a SIEM.",
     "tags": [
       "Claude",
+      "Apps Script",
+      "Google Sheets"
+    ]
+  },
+  {
+    "slug": "swim-analytics",
+    "title": "Swim analytics",
+    "href": "/projects/swim-analytics/",
+    "external": false,
+    "status": "done",
+    "date": "July 2026",
+    "summary": "A Google Apps Script tool I built for my coaching staff that compares swimmers, predicts race times, and builds group reports.",
+    "applies": "Alert triage takes the same skills: clean up messy data, find the signal, and explain it to someone who has to make a decision.",
+    "tags": [
       "Apps Script",
       "Google Sheets"
     ]
@@ -106,20 +121,6 @@ export const projects = [
       "Nmap",
       "Metasploit",
       "PsExec"
-    ]
-  },
-  {
-    "slug": "swim-analytics",
-    "title": "Swim analytics",
-    "href": "/projects/swim-analytics/",
-    "external": false,
-    "status": "done",
-    "date": "Coaching",
-    "summary": "A Google Apps Script tool I built for my coaching staff that compares swimmers, predicts race times, and builds group reports.",
-    "applies": "Alert triage takes the same skills: clean up messy data, find the signal, and explain it to someone who has to make a decision.",
-    "tags": [
-      "Apps Script",
-      "Google Sheets"
     ]
   }
 ];

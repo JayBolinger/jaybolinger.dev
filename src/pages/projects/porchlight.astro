@@ -11,12 +11,14 @@ const file = (f) => asset(f, path);
   <header class="case-head">
     <p class="crumbs"><a href={to('/projects/')}>Projects</a> / Porchlight</p>
     <h1>Porchlight</h1>
-    <p class="lead">A Windows endpoint security suite I am building from scratch, now with an AI assistant in testing. Anyone can install it and be protected, and technical users can tune it and feed it their own threat data.</p>
+    <p class="lead">A Windows endpoint security suite I am building from the ground up, now with an AI assistant in testing. Anyone can install it and be protected, and technical users can tune it and feed it their own threat data.</p>
+    <p class="disclosure"><strong>Built with Claude.</strong> I am building Porchlight with Claude, an AI model made by Anthropic. I decide what Porchlight does and how it works, and Claude helps me write the code.</p>
     <dl class="meta-grid">
-      <div><dt>Role</dt><dd>Founder and sole developer, Porch Light Security LLC</dd></div>
+      <div><dt>Role</dt><dd>Founder and developer, Porch Light Security LLC</dd></div>
       <div><dt>Status</dt><dd>All four layers working, in active testing before release</dd></div>
-      <div><dt>Built with</dt><dd>Python, Rust, Chrome MV3, YARA, Windows services</dd></div>
-      <div><dt>Source</dt><dd>Private while the product moves toward release</dd></div>
+      <div><dt>Built with</dt><dd>Claude, Python, Rust, Chrome MV3, YARA, Windows services</dd></div>
+      <div><dt>Source code</dt><dd>Private while the product moves toward release</dd></div>
+      <div><dt>Website</dt><dd><a href={site.porchlight_url} rel="noopener noreferrer">{site.porchlight_display}</a></dd></div>
     </dl>
   </header>
 </div>
@@ -24,9 +26,10 @@ const file = (f) => asset(f, path);
 <section class="section" aria-labelledby="why">
   <div class="wrap prose">
     <h2 id="why">Why I built it</h2>
-    <p>Most security software assumes the person using it knows what a DNS resolver or a hash is. The people most likely to click a bad link usually do not. Porchlight is built for them: one install, sensible defaults, and plain language when something gets blocked.</p>
-    <p>It also goes further for people who want more control. Porchlight is meant to be highly customizable. A technical user can supply their own datasets, or pull malware information straight from sources like MalwareBazaar, and Porchlight puts that data to work protecting the machine.</p>
-    <p>I also wanted to understand endpoint security from the inside. A security tool's alerts are easier to read when you have built one yourself.</p>
+    <p>I grew up in an era when all security software had to do was scan for malware. Today it needs to do much more, because the attacks we face every day keep getting more complex. I am building security software that can identify a bad link before you click it and keep malware off the system altogether.</p>
+    <p>Porchlight is built for techies and for people who just want to install it and let it do its thing: one install, sensible defaults, and plain language when something gets blocked, so you understand what is going on.</p>
+    <p>It also goes further for people who want more control. Porchlight is meant to be highly customizable. A technical user can supply their own AI and datasets, or pull malware information straight from sources like MalwareBazaar, and Porchlight puts that data to work protecting the machine.</p>
+    <p>This project started from a desire to understand how security scanning, alerts, and triage work. I have always believed the best way to learn is to do, then adjust. Porchlight is what that process is building.</p>
   </div>
 </section>
 
@@ -34,7 +37,7 @@ const file = (f) => asset(f, path);
   <div class="wrap stack">
     <div class="prose">
       <h2 id="origin">Where it started</h2>
-      <p>Porchlight began as <a href={`${site.repo_url}/blob/main/mal_scan_v1.py`} rel="noopener noreferrer"><code>mal_scan_v1.py</code></a>, a 192-line Python script that hashed every file in a folder with MD5, SHA1, and SHA256 and compared the results against a public malware hash database. It worked, and its limits became the roadmap.</p>
+      <p>Porchlight began as <a href={`${site.repo_url}/blob/main/mal_scan_v1.py`} rel="noopener noreferrer"><code>mal_scan_v1.py</code></a>, a 192-line Python script I built for my Fullstack Academy bootcamp that hashed every file in a folder with MD5, SHA1, and SHA256 and compared the results against a public malware hash database. It worked, and its limits became the roadmap.</p>
     </div>
     <div class="table-wrap">
       <table>
@@ -102,6 +105,16 @@ const file = (f) => asset(f, path);
       <li><strong>Local-first.</strong> Ollama runs the model on the device by default. Cloud models are opt-in.</li>
       <li><strong>The model proposes, code enforces.</strong> The model can suggest an action, but only the user can confirm it, and that rule lives in code rather than in a prompt the model could be talked out of.</li>
     </ul>
+    <h3>Where it is going: your personal cybersecurity agent</h3>
+    <p>The goal is an assistant that looks after the machine the way a security analyst would. These are planned, not built yet:</p>
+    <ul>
+      <li>Tell you when a password needs updating.</li>
+      <li>Schedule scans for times you are not using the computer.</li>
+      <li>Balance quick scans and full scans.</li>
+      <li>Watch for changes to your files.</li>
+      <li>Follow cybersecurity news and keep your threat data current.</li>
+    </ul>
+    <p>Each one will follow the same rule as the assistant in testing today: it acts only with your permission.</p>
   </div>
 </section>
 
@@ -109,7 +122,7 @@ const file = (f) => asset(f, path);
   <div class="wrap two-col">
     <div class="prose">
       <h2 id="next">What is next</h2>
-      <p>A control app where every setting can be adjusted, so each user can decide how Porchlight protects their machine.</p>
+      <p>A control app where every setting can be adjusted, so each user can decide how Porchlight protects their machine and their family.</p>
       <p>After that, Porchlight moves to mobile, starting with Android. The plan uses a local VpnService for filtering, Android Keystore and BiometricPrompt for the vault, and parent and child accounts backed by a new cloud service.</p>
     </div>
     <div class="prose">

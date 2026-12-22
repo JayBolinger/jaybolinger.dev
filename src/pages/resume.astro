@@ -14,6 +14,7 @@ const file = (f) => asset(f, path);
     <p class="contact-line">
       <span>{site.location}</span>
       <a href={`mailto:${site.email}`}>{site.email}</a>
+      <a href={site.url}>{site.domain}</a>
       <a href={`${site.github_url}`} rel="noopener noreferrer">github.com/{site.github_user}</a>
       <a href={`${site.linkedin_url}`} rel="noopener noreferrer">{site.linkedin_display}</a>
     </p>

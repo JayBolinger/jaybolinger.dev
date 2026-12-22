@@ -40,9 +40,9 @@ const file = (f) => asset(f, path);
       <div class="feature-copy">
         <p class="kicker">What I am building</p>
         <h2 id="flagship">Porchlight</h2>
-        <p>An endpoint security suite for Windows that I designed and built myself, now adding an AI assistant that explains what it finds. Someone with no technical background can install it and be protected. A technical user can go further, feeding it their own threat data and tuning how it protects the machine.</p>
+        <p>A Windows endpoint security suite I am building from the ground up, now with an AI assistant in testing. Anyone can install it and be protected, and technical users can tune it and feed it their own threat data. I am building it with Claude, Anthropic's AI model.</p>
         <p>Next on the roadmap is a control app for adjusting every setting, then a mobile version.</p>
-        <p><a href={to('/projects/porchlight/')}>See Porchlight</a></p>
+        <p class="link-row"><a href={to('/projects/porchlight/')}>See Porchlight</a><a href={site.porchlight_url} rel="noopener noreferrer">Visit {site.porchlight_display}</a></p>
       </div>
       <ul class="layers layers-features" aria-label="What Porchlight does">
         <li><div class="layer-name">Malware scanning</div><div class="layer-body">Signature and behavior scanning, plus YARA rules and machine learning, with automatic quarantine.</div></li>
