@@ -14,7 +14,7 @@ const file = (f) => asset(f, path);
     <p class="lead">A Windows endpoint security suite I am building from the ground up, now with an AI assistant in testing. Anyone can install it and be protected, and technical users can tune it and feed it their own threat data.</p>
     <p class="disclosure"><strong>Built with Claude.</strong> I am building Porchlight with Claude, an AI model made by Anthropic. I decide what Porchlight does and how it works, and Claude helps me write the code.</p>
     <dl class="meta-grid">
-      <div><dt>Role</dt><dd>Founder and developer, Porch Light Security LLC</dd></div>
+      <div><dt>Role</dt><dd>Founder and sole developer using Claude, Porch Light Security LLC</dd></div>
       <div><dt>Status</dt><dd>All four layers working, in active testing before release</dd></div>
       <div><dt>Built with</dt><dd>Claude, Python, Rust, Chrome MV3, YARA, Windows services</dd></div>
       <div><dt>Source code</dt><dd>Private while the product moves toward release</dd></div>
@@ -106,13 +106,23 @@ const file = (f) => asset(f, path);
       <li><strong>The model proposes, code enforces.</strong> The model can suggest an action, but only the user can confirm it, and that rule lives in code rather than in a prompt the model could be talked out of.</li>
     </ul>
     <h3>Where it is going: your personal cybersecurity agent</h3>
-    <p>The goal is an assistant that looks after the machine the way a security analyst would. These are planned, not built yet:</p>
+    <p>The goal is an assistant that looks after the machine the way a security analyst would. These are planned, not built yet.</p>
+    <p><strong>Keeping the machine protected</strong></p>
     <ul>
-      <li>Tell you when a password needs updating.</li>
-      <li>Schedule scans for times you are not using the computer.</li>
-      <li>Balance quick scans and full scans.</li>
-      <li>Watch for changes to your files.</li>
-      <li>Follow cybersecurity news and keep your threat data current.</li>
+      <li>Check saved passwords for weak, reused, or leaked ones without sending them anywhere, and tell you when one needs updating.</li>
+      <li>Flag outdated apps, especially ones with security holes attackers are using right now.</li>
+      <li>Check Windows security settings such as Defender, the firewall, BitLocker, and Remote Desktop, and explain anything that is off.</li>
+      <li>Watch for changes to your files, and for new startup programs, scheduled tasks, services, browser extensions, and admin accounts.</li>
+      <li>Schedule scans for times you are not using the computer, balancing quick scans and full scans.</li>
+      <li>Follow cybersecurity news and take steps against new threats as they become known.</li>
+      <li>Confirm that backups exist and are recent.</li>
+    </ul>
+    <p><strong>Keeping you informed</strong></p>
+    <ul>
+      <li>Give a second opinion on a suspicious email, text, or link you paste in.</li>
+      <li>Send a weekly plain-language briefing: what was blocked, what changed, and news that affects software you actually have.</li>
+      <li>Walk you through what to do if something serious turns up.</li>
+      <li>Keep a log of everything it suggested and did.</li>
     </ul>
     <p>Each one will follow the same rule as the assistant in testing today: it acts only with your permission.</p>
   </div>
